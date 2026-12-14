@@ -1,6 +1,6 @@
 package com.example.mcp.tools;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import io.quarkus.test.common.http.TestHTTPResource;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @QuarkusTest
 class BrowserMcpTest {
     @TestHTTPResource URI base;
-    @Inject ObjectMapper json;
+    @Inject JsonMapper json;
     private final HttpClient http = HttpClient.newHttpClient();
 
     @Test
