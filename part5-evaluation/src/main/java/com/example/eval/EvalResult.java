@@ -1,6 +1,6 @@
 package com.example.eval;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 public record EvalResult(
         String caseId,

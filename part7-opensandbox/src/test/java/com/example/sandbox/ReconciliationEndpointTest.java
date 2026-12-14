@@ -5,7 +5,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import io.quarkus.test.common.http.TestHTTPResource;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @QuarkusTest
 class ReconciliationEndpointTest {
     @TestHTTPResource URI base;
-    @Inject ObjectMapper json;
+    @Inject JsonMapper json;
     private final HttpClient http = HttpClient.newHttpClient();
 
     @Test

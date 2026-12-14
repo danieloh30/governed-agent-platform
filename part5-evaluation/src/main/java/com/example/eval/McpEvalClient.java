@@ -10,10 +10,10 @@ import io.quarkiverse.langchain4j.mcp.runtime.McpClientName;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.core.JsonProcessingException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.core.JacksonException;
 
 @ApplicationScoped
 public class McpEvalClient {
@@ -23,7 +23,7 @@ public class McpEvalClient {
     McpClient mcpClient;
 
     @Inject
-    ObjectMapper mapper;
+    JsonMapper mapper;
 
     public String callTool(String toolName, Map<String, Object> arguments) throws Exception {
         // The managed client caches discovery and refreshes it on tool-list changes.
@@ -71,7 +71,7 @@ public class McpEvalClient {
     private JsonNode parseText(String text) {
         try {
             return mapper.reader().with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readTree(text);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return mapper.getNodeFactory().textNode(text);
         }
     }

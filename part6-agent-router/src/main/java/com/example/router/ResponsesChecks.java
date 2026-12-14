@@ -1,8 +1,9 @@
 package com.example.router;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 import io.quarkus.rest.client.reactive.QuarkusRestClientBuilder;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -15,7 +16,7 @@ import org.eclipse.microprofile.rest.client.inject.RestClient;
 
 @ApplicationScoped
 public class ResponsesChecks {
-    @Inject ObjectMapper json;
+    @Inject JsonMapper json;
     @RestClient ResponsesGatewayClient gateway;
     public record Report(List<String> passed, JsonNode functionCall, JsonNode continuation, String events) {}
 
@@ -75,10 +76,10 @@ public class ResponsesChecks {
                 try { primary.control(new ModelApi.Control("healthy", true)); }
                 finally { fallback.control(new ModelApi.Control("healthy", true)); }
             }
-        } catch (java.io.IOException invalid) { throw new IllegalStateException("Invalid Responses JSON", invalid); }
+        } catch (JacksonException invalid) { throw new IllegalStateException("Invalid Responses JSON", invalid); }
     }
 
-    private JsonNode create(ObjectNode request) throws java.io.IOException {
+    private JsonNode create(ObjectNode request) {
         try (Response response = gateway.create(request)) {
             String body = response.readEntity(String.class);
             check(response.getStatus() == 200, "Expected Responses HTTP 200, got " + response.getStatus() + ": " + body);

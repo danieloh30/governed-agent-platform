@@ -1,8 +1,9 @@
 package com.example.router;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.time.Instant;
@@ -13,7 +14,7 @@ import java.util.UUID;
 /** Deliberately bounded, deterministic subset of the Open Responses HTTP contract. */
 @ApplicationScoped
 public class ResponsesService {
-    @Inject ObjectMapper json;
+    @Inject JsonMapper json;
     @Inject ModelService model;
     private static final Set<String> FIELDS = Set.of("model", "input", "stream", "store", "tools");
 
@@ -30,7 +31,7 @@ public class ResponsesService {
         String backend = model.state().backend();
         ObjectNode item = json.createObjectNode();
         boolean hasToolOutput = request.path("input").isArray()
-            && request.path("input").findValuesAsText("type").contains("function_call_output");
+            && request.path("input").findValuesAsString("type").contains("function_call_output");
         if (request.path("tools").size() > 0 && !hasToolOutput) {
             item.put("type", "function_call").put("id", "fc_" + UUID.randomUUID())
                 .put("call_id", "call_" + UUID.randomUUID()).put("name", "get_support_status")
@@ -49,7 +50,7 @@ public class ResponsesService {
 
     private void validate(JsonNode request) {
         require(request != null && request.isObject(), "Expected a JSON object");
-        request.fieldNames().forEachRemaining(name -> require(FIELDS.contains(name), "Unsupported lab field: " + name));
+        request.propertyNames().forEach(name -> require(FIELDS.contains(name), "Unsupported lab field: " + name));
         require(request.path("model").isTextual() && !request.path("model").asText().isBlank(), "model is required");
         require(!request.has("stream") || request.path("stream").isBoolean(), "stream must be boolean");
         require(!request.has("store") || (request.path("store").isBoolean() && !request.path("store").asBoolean()), "Only store:false is supported; replay full history");
@@ -107,7 +108,7 @@ public class ResponsesService {
             JsonNode parsed = json.readTree(value.asText());
             require(parsed != null && parsed.isObject(), "Expected a JSON object in function arguments/output");
             return parsed;
-        } catch (java.io.IOException invalid) { throw new IllegalArgumentException("Invalid JSON in function arguments/output"); }
+        } catch (JacksonException invalid) { throw new IllegalArgumentException("Invalid JSON in function arguments/output"); }
     }
 
     private ObjectNode envelope(JsonNode request, ObjectNode item) {
@@ -125,7 +126,7 @@ public class ResponsesService {
         response.putObject("text").putObject("format").put("type", "text");
         var tools = response.putArray("tools");
         for (JsonNode definition : request.path("tools")) {
-            ObjectNode tool = definition.deepCopy();
+            ObjectNode tool = ((ObjectNode) definition).deepCopy();
             if (!tool.has("description")) tool.put("description", "Read the synthetic Acme customer status");
             if (!tool.has("strict")) tool.put("strict", false);
             tools.add(tool);

@@ -3,12 +3,11 @@ package com.example.eval;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -20,7 +19,7 @@ public class EvalRunner {
     McpEvalClient client;
 
     @Inject
-    ObjectMapper mapper;
+    JsonMapper mapper;
 
     public EvalSuite loadSuite(String name) throws Exception {
         String path = "golden/" + name + ".json";
@@ -149,9 +148,7 @@ public class EvalRunner {
     }
 
     private String compareFields(JsonNode actual, JsonNode expected) {
-        Iterator<String> fields = expected.fieldNames();
-        while (fields.hasNext()) {
-            String field = fields.next();
+        for (String field : expected.propertyNames()) {
             JsonNode expectedVal = expected.get(field);
             JsonNode actualVal = actual.path(field);
 

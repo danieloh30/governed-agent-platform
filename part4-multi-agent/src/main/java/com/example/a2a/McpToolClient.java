@@ -10,7 +10,7 @@ import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 @ApplicationScoped
 public class McpToolClient {
@@ -20,7 +20,7 @@ public class McpToolClient {
     McpClient mcpClient;
 
     @Inject
-    ObjectMapper mapper;
+    JsonMapper mapper;
 
     public String callTool(String toolName, Map<String, String> arguments) {
         try {

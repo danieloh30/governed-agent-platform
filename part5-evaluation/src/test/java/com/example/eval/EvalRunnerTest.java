@@ -1,7 +1,7 @@
 package com.example.eval;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 import java.io.IOException;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -34,7 +34,7 @@ class EvalRunnerTest {
 
     private EvalRunner runner(McpEvalClient client) {
         var runner = new EvalRunner();
-        runner.mapper = new ObjectMapper();
+        runner.mapper = new JsonMapper();
         runner.client = client;
         return runner;
     }

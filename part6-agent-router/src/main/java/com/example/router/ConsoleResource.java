@@ -53,7 +53,7 @@ public class ConsoleResource {
 
     @POST
     @Path("responses")
-    public synchronized Response responses(com.fasterxml.jackson.databind.JsonNode request) {
+    public synchronized Response responses(tools.jackson.databind.JsonNode request) {
         try (Response response = responses.create(request)) {
             return Response.status(response.getStatus()).type(response.getMediaType())
                 .entity(response.readEntity(String.class)).build();

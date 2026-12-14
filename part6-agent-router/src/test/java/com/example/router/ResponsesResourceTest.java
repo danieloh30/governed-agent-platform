@@ -1,7 +1,7 @@
 package com.example.router;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import org.junit.jupiter.api.BeforeEach;
@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @QuarkusTest
 class ResponsesResourceTest {
-    @Inject ObjectMapper json;
+    @Inject JsonMapper json;
     @BeforeEach void reset() {
         given().contentType("application/json").body(new ModelApi.Control("healthy", true)).post("/admin").then().statusCode(200);
     }

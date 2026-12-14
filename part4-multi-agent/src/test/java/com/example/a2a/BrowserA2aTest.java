@@ -1,7 +1,7 @@
 package com.example.a2a;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.JsonNode;
 import io.quarkus.test.common.http.TestHTTPResource;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class BrowserA2aTest {
     private static final String ORIGIN = "http://localhost:8889";
     @TestHTTPResource URI base;
-    @Inject ObjectMapper json;
+    @Inject JsonMapper json;
     private final HttpClient http = HttpClient.newHttpClient();
 
     @Test

@@ -1,12 +1,13 @@
 package com.example.router;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 /** Fixed requests and a local read-only tool used by the compatibility exercise. */
 public final class ResponsesExamples {
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final JsonMapper JSON = new JsonMapper();
     private ResponsesExamples() {}
 
     public static ObjectNode text(String model, boolean stream) {
@@ -36,7 +37,7 @@ public final class ResponsesExamples {
                     || !"CUST-4091".equals(arguments.path("customer_id").asText())) {
                 throw new IllegalArgumentException("Refusing unknown function or arguments");
             }
-        } catch (java.io.IOException invalid) { throw new IllegalArgumentException("Invalid function arguments", invalid); }
+        } catch (JacksonException invalid) { throw new IllegalArgumentException("Invalid function arguments", invalid); }
         ObjectNode next = original.deepCopy();
         var input = next.putArray("input");
         if (original.path("input").isTextual()) {
