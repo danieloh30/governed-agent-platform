@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -27,7 +28,9 @@ public class EvalRunner {
             if (is == null) {
                 throw new IllegalArgumentException("Suite not found: " + name);
             }
-            return mapper.readValue(is, EvalSuite.class);
+            return mapper.readerFor(EvalSuite.class)
+                    .without(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
+                    .readValue(is);
         }
     }
 
