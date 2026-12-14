@@ -1,6 +1,6 @@
 package com.example.eval;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import dev.langchain4j.mcp.client.McpClient;
 import dev.langchain4j.exception.ToolExecutionException;
 import dev.langchain4j.service.tool.ToolExecutionResult;
@@ -53,7 +53,7 @@ class McpEvalClientTest {
 
     private McpEvalClient client(String text, boolean error, List<String> calls) {
         var client = new McpEvalClient();
-        client.mapper = new ObjectMapper();
+        client.mapper = new JsonMapper();
         client.mcpClient = (McpClient) Proxy.newProxyInstance(McpClient.class.getClassLoader(),
                 new Class<?>[] {McpClient.class}, (proxy, method, args) -> {
                     calls.add(method.getName());
