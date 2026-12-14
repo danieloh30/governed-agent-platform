@@ -205,7 +205,7 @@ public class McpEvalClient {
     McpClient mcpClient;
 
     @Inject
-    ObjectMapper mapper;
+    JsonMapper mapper;
 
     public String callTool(String toolName, Map<String, Object> arguments) throws Exception {
         // The managed client caches discovery and refreshes it on tool-list changes.
@@ -253,7 +253,7 @@ public class McpEvalClient {
     private JsonNode parseText(String text) {
         try {
             return mapper.reader().with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readTree(text);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return mapper.getNodeFactory().textNode(text);
         }
     }
@@ -402,7 +402,13 @@ public record EvalReport(
 
 ### Core Evaluation Logic
 
-The `EvalRunner` service handles both individual cases and multi-step workflows:
+The `EvalRunner` service handles individual cases and multi-step workflows. Quarkus 4 injects Jackson 3's `tools.jackson.databind.json.JsonMapper`. The suite reader disables `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` for suite files so cases that omit `expectError` still default to `false`.
+
+```java
+mapper.readerFor(EvalSuite.class)
+        .without(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
+        .readValue(is);
+```
 
 ```java
 @ApplicationScoped
@@ -412,7 +418,7 @@ public class EvalRunner {
     McpEvalClient client;
 
     @Inject
-    ObjectMapper mapper;
+    JsonMapper mapper;
 
     public EvalReport runSuite(String name) throws Exception {
         EvalSuite suite = loadSuite(name);
@@ -567,9 +573,7 @@ The `compareFields` method does partial matching — it only checks fields prese
 
 ```java
     private String compareFields(JsonNode actual, JsonNode expected) {
-        Iterator<String> fields = expected.fieldNames();
-        while (fields.hasNext()) {
-            String field = fields.next();
+        for (String field : expected.propertyNames()) {
             JsonNode expectedVal = expected.get(field);
             JsonNode actualVal = actual.path(field);
 

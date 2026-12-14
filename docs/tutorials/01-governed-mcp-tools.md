@@ -63,7 +63,7 @@ The flow has three actors:
 
 ## Step 1: Configuring Dependencies in Quarkus
 
-Create a new Quarkus project or update your `pom.xml` to include the MCP server extension and Hibernate Validator:
+Use Quarkus 4.0.2 with both MCP Server extensions at 3.0.0.Alpha1. The two extensions provide the HTTP transport and validate tool arguments. The [Part 1 POM](https://github.com/danieloh30/governed-agent-platform/blob/main/part1-quarkus-mcp/pom.xml) pins the complete set of dependencies.
 
 ```xml
 <dependencyManagement>
@@ -90,12 +90,12 @@ Create a new Quarkus project or update your `pom.xml` to include the MCP server 
   <dependency>
     <groupId>io.quarkiverse.mcp</groupId>
     <artifactId>quarkus-mcp-server-http</artifactId>
-    <version>2.0.1</version>
+    <version>3.0.0.Alpha1</version>
   </dependency>
   <dependency>
     <groupId>io.quarkiverse.mcp</groupId>
     <artifactId>quarkus-mcp-server-hibernate-validator</artifactId>
-    <version>2.0.1</version>
+    <version>3.0.0.Alpha1</version>
   </dependency>
   <dependency>
     <groupId>io.quarkus</groupId>
